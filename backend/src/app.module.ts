@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
-import { Module, ValidationPipe } from '@nestjs/common';
+import { Module, ValidationPipe, MiddlewareConsumer } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
@@ -14,7 +14,7 @@ const settings = require('../ormconfig.js');
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: '../.env',
     }),
     TypeOrmModule.forRoot(settings),
     // TypeOrmModule.forRoot({
@@ -38,7 +38,7 @@ const settings = require('../ormconfig.js');
 export class AppModule {
   constructor(private config: ConfigService) {}
 
-  configure(consumer) {
+  configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(
         cookieSession({

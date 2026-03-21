@@ -21,7 +21,9 @@ export class CurrentUserMiddleware implements NestMiddleware {
     if (req?.session?.userId) {
       const user = await this.usersService.findOne(req.session.userId);
 
-      req.currentUser = user;
+      if (user) {
+        req.currentUser = user;
+      }
     }
 
     next();
