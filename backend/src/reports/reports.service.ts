@@ -11,7 +11,7 @@ export class ReportsService {
   constructor(@InjectRepository(Report) private repo: Repository<Report>) {}
 
   getReports() {
-    return this.repo.find();
+    return this.repo.find({ order: { id: 'DESC' } });
   }
 
   create(reportDto: CreateReportDto, user: User) {
