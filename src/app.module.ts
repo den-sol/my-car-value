@@ -14,7 +14,7 @@ const settings = require('../ormconfig.js');
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: `.env.${process.env.NODE_ENV}`,
+      envFilePath: '.env',
     }),
     TypeOrmModule.forRoot(settings),
     // TypeOrmModule.forRoot({

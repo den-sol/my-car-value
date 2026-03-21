@@ -38,7 +38,7 @@ exports.AppModule = AppModule = __decorate([
         imports: [
             config_1.ConfigModule.forRoot({
                 isGlobal: true,
-                envFilePath: `.env.${process.env.NODE_ENV}`,
+                envFilePath: '.env',
             }),
             typeorm_1.TypeOrmModule.forRoot(settings),
             users_module_1.UsersModule,
