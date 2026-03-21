@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ReportsPanel from "./components/reports-panel";
+import ReportsList, { type Report } from "./components/reports-list";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Reports",
@@ -8,6 +10,42 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "";
+  let reports: Report[] = [];
+  let errorMessage = "";
+
+  if (!apiBaseUrl) {
+    errorMessage = "Missing NEXT_PUBLIC_API_URL for reports.";
+  } else {
+    const baseUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
+    const headerStore = headers();
+    const requestHeaders =
+      typeof (headerStore as { then?: unknown }).then === "function"
+        ? await headerStore
+        : headerStore;
+    const response = await fetch(`${baseUrl}/api/reports`, {
+      headers: {
+        cookie: requestHeaders.get?.("cookie") || "",
+      },
+      cache: "force-cache",
+      next: {
+        revalidate: 30,
+        tags: ["reports"],
+      },
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      redirect("/login");
+    }
+
+    if (!response.ok) {
+      const text = await response.text();
+      errorMessage = text || "Unable to load reports.";
+    } else {
+      reports = (await response.json()) as Report[];
+    }
+  }
   return (
     <div className="bg-[radial-gradient(circle_at_top,_#fde68a,_#fef3c7_35%,_#f8fafc_70%)] px-6 py-16 text-zinc-900">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
@@ -41,7 +79,7 @@ export default async function Home() {
               Live
             </span>
           </div>
-          <ReportsPanel />
+          <ReportsList reports={reports} errorMessage={errorMessage} />
         </section>
       </div>
     </div>
